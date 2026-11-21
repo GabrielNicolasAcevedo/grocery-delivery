@@ -51,7 +51,7 @@ const CartSideBar = () => {
                                 <img src={item.product.image} alt={item.product.name} className="size-16 rounded-lg object-cover shrink-0" />
                                 <div className="flex-1 min-w-0" >
                                     <h4 className="text-sm font-semibold truncate" >{item.product.name}</h4>
-                                    <p className="text-xs text-app-text-light" >{currency}{item.product.price.toFixed(2)} / {item.product.unit}</p>
+                                    <p className="text-xs text-app-text-light" >{currency}{item.product.price.toFixed(0)} / {item.product.unit}</p>
                                     <div className="flex items-center justify-between mt-2" >
                                         <div className="flex items-center gap-1.5">
                                             <button onClick={() => updateQuantity(item.product._id, item.quantity - 1)}
