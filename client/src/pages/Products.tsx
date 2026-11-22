@@ -3,6 +3,9 @@ import { Link, useSearchParams } from "react-router-dom"
 import type { Product } from "../types";
 import { categoriesData, dummyProducts } from "../assets/assets";
 import { ChevronDown, HomeIcon, SlidersHorizontalIcon } from "lucide-react";
+import ProductCard from "../components/ProductCard";
+import Loading from "../components/Loading";
+import FilterPanel from "../components/FilterPanel";
 
 
 const Products = () => {
@@ -39,7 +42,7 @@ const Products = () => {
     setSearchParams(newParams)
   }
 
-  const clearFilter = () => setSearchParams({});
+  const clearFilters = () => setSearchParams({});
 
   const activeCategory = categoriesData.find((c) => c.slug === category);
 
@@ -65,7 +68,7 @@ const Products = () => {
           {/** Sidebar - Desktop */}
           <aside className="hidden lg:block w-64 shrink-0">
             <div className="bg-white rounded-2xl p-4 sticky top-24">
-              <p>Filtros</p>
+              <FilterPanel categories={categoriesData} category={category} organic={organic} minPrice={minPrice} maxPrice={maxPrice} updateFilter={updateFilter} clearFilters={clearFilters} hasFilters={hasFilters} />
             </div>
           </aside>
           {/** Main Content */}
@@ -88,18 +91,57 @@ const Products = () => {
                 <div className="relative">
                   <select
                     value={sort}
-                    onChange={(e) => updateFilter("sort", e.target.value)} 
+                    onChange={(e) => updateFilter("sort", e.target.value)}
                     className="appearance-none pl-3 pr-8 py-2 text-sm bg-white rounded-xl border border-app-border focus:border-app-green outline-none cursor-pointer">
-                      <option value="">Recientes</option>
-                      <option value="price_asc">Precio: Bajo → Alto</option>
-                      <option value="price_desc">Precio: Alto → Bajo</option>
-                      <option value="rating">Popular</option>
-                      <option value="name">A → Z</option>
+                    <option value="">Recientes</option>
+                    <option value="price_asc">Precio: Bajo → Alto</option>
+                    <option value="price_desc">Precio: Alto → Bajo</option>
+                    <option value="rating">Popular</option>
+                    <option value="name">A → Z</option>
                   </select>
                   <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-app-text-light pointer-events-none" />
                 </div>
               </div>
             </div>
+
+            {/** Product Grid */}
+            {loading ? (
+              <Loading />
+            ) : products.length === 0 ? (
+              <div className="text-center py-16">
+                <p className="text-lg  font-semibold text-app-green mb-2">No products found</p>
+                <p className="text-sm text-app-text-light mb-4">Try adjusting your filters or search terms</p>
+                <button
+                  onClick={clearFilters}
+                  className="px-5 py-2 text-sm font-medium bg-app-green text-white rounded-xl hover:bg-app-green-light transition-colors">Clear filters</button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 xl:gap-8">
+                {products.map((product) => product.stock > 0 && (
+                  <ProductCard key={product._id} product={product} />
+                ))}
+              </div>
+            )}
+
+            {/** Pagination */}
+            {totalPages > 1 && (
+              <div className="flex-center gap-2 mt-16">
+                {Array.from({ length: totalPages }).map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => {
+                      updateFilter("page", String(i + 1));
+                      scrollTo(0,0)
+                    }}
+                    className={`size-9 rounded-lg text-sm font-medium transition-colors 
+                    ${page === i + 1 ?
+                        "bg-app-green text-white" :
+                        "bg-white text-app-text-light hover:bg-app-cream"}`}>
+                    {i + 1}
+                  </button>
+                ))}
+              </div>
+            )}
           </main>
         </div>
       </div>
