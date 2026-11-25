@@ -26,7 +26,7 @@ const ProductPage = () => {
     window.scrollTo(0, 0);
     const product = dummyProducts.find((p) => p._id === id);
     setProduct(product!);
-    setRelatedProducts(dummyProducts.filter((p) => p._id !== id && p.category === product.category));
+    setRelatedProducts(dummyProducts.filter((p) => p._id !== id && p.category === product?.category));
     setLoading(false);
 
   }, [id, navigate]);
