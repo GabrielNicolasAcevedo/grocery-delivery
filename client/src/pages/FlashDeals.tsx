@@ -11,7 +11,7 @@ const FlashDeals = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setProducts(dummyProducts.filter((p: any) => p.stock > 0));
+   // setProducts(dummyProducts.filter((p: any) => p.stock > 0));
     setTimeout(() => setLoading(false), 1000)
   }, [])
 
