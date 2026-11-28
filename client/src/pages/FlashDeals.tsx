@@ -11,7 +11,7 @@ const FlashDeals = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-   // setProducts(dummyProducts.filter((p: any) => p.stock > 0));
+    setProducts(dummyProducts.filter((p: any) => p.stock > 0));
     setTimeout(() => setLoading(false), 1000)
   }, [])
 
@@ -32,7 +32,7 @@ const FlashDeals = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {loading ? (
-          <Loading /> ) : (
+          <Loading />) : (
           products.length === 0 ? (
             <div className="text-center py-16">
               <Zap className="size-16 text-app-border mx-auto mb-4" />
@@ -41,7 +41,7 @@ const FlashDeals = () => {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4">
-              {products.map((product)=> product.stock >  0 && (
+              {products.map((product) => product.stock > 0 && (
                 <ProductCard key={product._id} product={product} />
               ))}
             </div>
