@@ -78,3 +78,36 @@ export const createOrder = async (req: Request, res: Response) => {
 
 // Get user's orders
 // GET /api/orders
+export const getUserOrders = async (req: Request, res: Response) => {
+    const { status } = req.query;
+
+    const where: any = {
+        userId: req.user!.id,
+        NOT: [{ paymentMethod: "card", isPaid: false }]
+    }
+
+    if (status && status !== "all") {
+        where.status = status;
+    }
+
+    const orders = await prisma.order.findMany({
+        where,
+        include: { deliveryPartner: { select: { name: true, phone: true } } },
+        orderBy: { createdAt: "desc" },
+    })
+    res.json({ orders })
+}
+
+// Get Single Order
+// GET /api/orders/:id
+export const getOrder = async (req: Request, res: Response) => {
+    const order = await prisma.order.findFirst({
+        where: {id: req.params.id as string, userId: req.user!.id},
+        include: {deliveryPartner: {select:{name: true, phone: true, avatar: true, vehicleType: true}}}
+    })
+
+    if(!order){
+        return res.status(404).json({message: "Order not found"});
+    }
+    res.json({order})
+}
