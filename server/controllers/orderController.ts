@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { prisma } from "../config/prisma.js";
+import { inngest } from "../inngest/index.js";
 
 // Create order
 // POST /api/orders
@@ -64,16 +65,31 @@ export const createOrder = async (req: Request, res: Response) => {
         // stripe payment link
     }
 
+    res.json({ order })
+
     // Decrease stock
     for (const item of orderItems) {
         await prisma.product.update({
             where: { id: item.product },
-            data: {
-                stock: { decrement: item.quantity }
-            }
+            data: { stock: { decrement: item.quantity } }
         });
     }
-    res.json({ order })
+
+    // Send stock update events for each product in order
+    for (const item of orderItems) {
+        await inngest.send({
+            name: "inventory/stock.updated",
+            data: { productId: item.product }
+        })
+    }
+
+    // Send auto assign rider after 5min
+    await inngest.send({
+        name: "order/placed",
+        data: {
+            orderId: order.id
+        }
+    });
 }
 
 // Get user's orders
@@ -157,6 +173,6 @@ export const getOrderLocation = async (req: Request, res: Response) => {
         select: { liveLocation: true, status: true }
     })
 
-    if(!order) return  res.status(404).json({message: "Order not found"});
-    res.json({liveLocation: order.liveLocation, status: order.status })
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    res.json({ liveLocation: order.liveLocation, status: order.status })
 }
