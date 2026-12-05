@@ -52,7 +52,7 @@ export const addAddress = async (req: Request, res: Response) => {
         where: { userId: req.user!.id },
         orderBy: { createdAt: "asc" }
     })
-    res.status(201).json({addresses});
+    res.status(201).json({ addresses });
 }
 
 // Update address
@@ -73,28 +73,54 @@ export const updateAddress = async (req: Request, res: Response) => {
     }
 
     const data: any = {};
-    if(label) data.label = label;
-    if(address) data.address = address;
-    if(city) data.city = city;
-    if(state) data.state = state;
-    if(zip) data.zip = zip;
-    if(isDefault !== undefined) data.isDefault = isDefault;
-    if(lat != null) data.lat = Number(lat);
-    if(lng != null) data.lng = Number(lng);
+    if (label) data.label = label;
+    if (address) data.address = address;
+    if (city) data.city = city;
+    if (state) data.state = state;
+    if (zip) data.zip = zip;
+    if (isDefault !== undefined) data.isDefault = isDefault;
+    if (lat != null) data.lat = Number(lat);
+    if (lng != null) data.lng = Number(lng);
 
     try {
         await prisma.address.update({
-            where: {id: req.params.id as string},
+            where: { id: req.params.id as string },
             data
         })
     } catch (error) {
-        return res.status(404).json({message: "Address not found"});
+        return res.status(404).json({ message: "Address not found" });
     }
 
     const addresses = await prisma.address.findMany({
-        where: {userId: req.user!.id},
-        orderBy: {createdAt: "asc"}
+        where: { userId: req.user!.id },
+        orderBy: { createdAt: "asc" }
     })
 
-    res.json({addresses});
+    res.json({ addresses });
+}
+
+// Delete address
+// DELETE /api/addresses/:id
+export const deleteAddress = async (req: Request, res: Response) => {
+    try {
+        await prisma.address.delete(
+            {
+                where: {
+                    id: req.params.id as string,
+                    userId: req.user!.id
+                }
+            }
+        )
+    } catch (err: any) {
+        console.log(err.message)
+
+        return res.status(404).json({
+            message: "Address not found."
+        });
+    }
+    const addresses = await prisma.address.findMany({
+        where: { userId: req.user!.id },
+        orderBy: { createdAt: "asc" }
+    })
+    res.json({ addresses })
 }
