@@ -40,14 +40,6 @@ export const getAdminStats = async (req: Request, res: Response) => {
 export const getDeliveryPartners = async (req: Request, res: Response) => {
     const partners = await prisma.deliveryPartner.findMany({
         orderBy: { createdAt: "desc" },
-         select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true,
-            vehicleType: true,
-            createdAt: true
-        }
     })
     res.json({ partners })
 }
@@ -72,4 +64,26 @@ export const createDeliveryPartner = async (req: Request, res: Response) => {
         }
     })
     res.status(201).json({partner})
+}
+
+// Update delivery partner profile
+export const updateDeliveryPartner = async (req: Request, res: Response) => {
+    const { name, phone, vehicleType, isActive } = req.body;
+    const data: any = {}
+
+    if (name) data.name = name;
+    if (phone) data.phone = phone;
+    if (vehicleType) data.vehicleType = vehicleType;
+    if (isActive !== undefined) data.isActive = isActive;
+
+    try {
+        const updatedPartner = await prisma.deliveryPartner.update({
+            where: { id: req.params.id as string },
+            data
+        });
+        res.json({ updatedPartner });
+    }
+    catch (error) {
+        res.status(404).json({ message: "Delivery partner not found" });
+    }
 }
