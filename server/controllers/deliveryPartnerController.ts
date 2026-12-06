@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 
 const generateToken = (id: string) => {
-    return jwt.sign({id, role: "delivery"}, process.env.JWT_SECRET as string, {expiresIn: '30d'})
+    return jwt.sign({ id, role: "delivery" }, process.env.JWT_SECRET as string, { expiresIn: '30d' })
 }
 
 // Login Delivery Partner
@@ -21,7 +21,7 @@ export const loginPartner = async (req: Request, res: Response) => {
     if (!partner) {
         return res.status(401).json({ message: "Invalid email or password" });
     }
-    
+
     const isMatch = await bcrypt.compare(password, partner.password);
     if (!isMatch) {
         return res.status(401).json({ message: "Invalid email or password" });
@@ -35,4 +35,25 @@ export const loginPartner = async (req: Request, res: Response) => {
     const { password: _, ...partnerWithoutPassword } = partner;
 
     res.json({ token, partner: partnerWithoutPassword });
+}
+
+// Get assigned deliveries
+// GET /api/delivery/my-deliveries
+export const getMyDeliveries = async (req: Request, res: Response) => {
+    const { status } = req.query;
+
+    const where: any = { deliveryPartnerId: req.partner!.id };
+
+    if (status === "active") {
+        where.status = { in: ["Assigned", "Packed", "Out for Delivery"] }
+    } else if (status === "completed") {
+        where.status = { in: ["Delivered", "Cancelled"] }
+    }
+
+    const orders = await prisma.order.findMany({
+        where,
+        include: { user: { select: { name: true, email: true, phone: true } } },
+        orderBy: { createdAt: "desc" }
+    })
+    res.json({ orders })
 }
