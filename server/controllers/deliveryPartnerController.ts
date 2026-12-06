@@ -62,13 +62,46 @@ export const getMyDeliveries = async (req: Request, res: Response) => {
 // GET /api/delivery/my-deliveries/:id
 export const getDeliveryDetails = async (req: Request, res: Response) => {
     const order = await prisma.order.findFirst({
-        where: {id: req.params.id as string, deliveryPartnerId: req.partner!.id},
-        include: {user: { select: { name: true, email: true, phone: true } } }
+        where: { id: req.params.id as string, deliveryPartnerId: req.partner!.id },
+        include: { user: { select: { name: true, email: true, phone: true } } }
     })
 
-    if(!order) {
+    if (!order) {
         return res.status(404).json({ message: "Order not found" });
     }
 
     res.json({ order })
+}
+
+// Complete delivery with OTP
+// PUT /api/delivery/my-deliveries/:id/complete
+export const completeDelivery = async (req: Request, res: Response) => {
+    const { otp } = req.body;
+    const order = await prisma.order.findFirst({
+        where: { id: req.params.id as string, deliveryPartnerId: req.partner!.id }
+    })
+
+    if (!order || order.status === "Cancelled" || order.status === "Delivered") {
+        return res.status(404).json({ message: "Invalid request" });
+    }
+
+    if (order.deliveryOtp !== otp) {
+        return res.status(500).json({ message: "Invalid OTP" });
+    }
+
+    const history = order.statusHistory as any[];
+    history.push({
+        status: "Delivered",
+        note: "Order delivered successfully",
+        timestamp: new Date()
+    });
+    const updatedOrder = await prisma.order.update({
+        where: { id: order.id },
+        data: {
+            status: "Delivered",
+            statusHistory: history,
+            deliveryOtp: ""
+        }
+    })
+    res.json({ order: updatedOrder, message: "Order marked as delivered" });
 }
