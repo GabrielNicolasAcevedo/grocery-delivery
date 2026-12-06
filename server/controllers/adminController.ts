@@ -56,14 +56,14 @@ export const createDeliveryPartner = async (req: Request, res: Response) => {
 
     const partner = await prisma.deliveryPartner.create({
         data: {
-            name, 
-            email: email.toLowerCase(), 
-            password: hashedPassword, 
-            phone, 
+            name,
+            email: email.toLowerCase(),
+            password: hashedPassword,
+            phone,
             vehicleType
         }
     })
-    res.status(201).json({partner})
+    res.status(201).json({ partner })
 }
 
 // Update delivery partner profile
@@ -86,4 +86,43 @@ export const updateDeliveryPartner = async (req: Request, res: Response) => {
     catch (error) {
         res.status(404).json({ message: "Delivery partner not found" });
     }
+}
+
+// Assign delivery partner to order 
+export const assignDeliveryPartner = async (req: Request, res: Response) => {
+    const { partnerId } = req.body;
+
+    const order = await prisma.order.findUnique({
+        where: { id: req.params.id as string },
+    })
+
+    const partner = await prisma.deliveryPartner.findUnique({
+        where: { id: partnerId },
+    })
+
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+
+    let status = order!.status;
+
+    const history: any[] = Array.isArray(order!.statusHistory) ? order!.statusHistory : [];
+
+    if (order!.status === "Placed" || order!.status === "Confirmed") {
+        status = "Assigned";
+        history.push({
+            status: "Assigned",
+            note: `Delivery partner ${partner!.name} assigned`,
+            timestamp: new Date()
+        });
+    }
+
+    const updatedOrder = await prisma.order.update({
+        where: {id: order!.id},
+        data: {
+            deliveryPartnerId: partner!.id,
+            deliveryOtp: otp,
+            status, 
+            statusHistory: history
+        }
+    })
+    res.json({order: updatedOrder});
 }
