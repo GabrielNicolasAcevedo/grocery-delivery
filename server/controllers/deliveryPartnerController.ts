@@ -86,7 +86,7 @@ export const completeDelivery = async (req: Request, res: Response) => {
     }
 
     if (order.deliveryOtp !== otp) {
-        return res.status(500).json({ message: "Invalid OTP" });
+        return res.status(400).json({ message: "Invalid OTP" });
     }
 
     const history = order.statusHistory as any[];
@@ -105,3 +105,33 @@ export const completeDelivery = async (req: Request, res: Response) => {
     })
     res.json({ order: updatedOrder, message: "Order marked as delivered" });
 }
+
+// Cancel delivery
+// PUT /api/delivery/my-deliveries/:id/cancel
+export const cancelDelivery = async (req: Request, res: Response) => {
+    const { reason } = req.body;
+
+    const order = await prisma.order.findFirst({
+        where: { id: req.params.id as string, deliveryPartnerId: req.partner!.id }
+    })
+
+    if (!order || order.status === "Cancelled" || order.status === "Delivered") {
+        return res.status(404).json({ message: "Invalid request" });
+    }
+
+    const history = order.statusHistory as any[];
+    history.push({
+        status: "Cancelled",
+        note: reason || "Cancelled by delivery partner",
+        timestamp: new Date()
+    });
+
+    const updatedOrder = await prisma.order.update({
+        where: { id: order.id },
+        data: {
+            status: "Cancelled",
+            statusHistory: history
+        }
+    })
+    res.json({ order: updatedOrder, message: "Order marked as cancelled" });
+}   
