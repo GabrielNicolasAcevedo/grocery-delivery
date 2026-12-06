@@ -169,3 +169,28 @@ export const updateDeliveryStatus = async (req: Request, res: Response) => {
     })
     res.json({ order: updatedOrder });
 }
+
+// Update live location of delivery partner
+// PUT /api/delivery/my-deliveries/:id/location
+export const updateDeliveryLocation = async (req: Request, res: Response) => {
+    const { lat, lng } = req.body;
+    const order = await prisma.order.findFirst({
+        where: {
+            id: req.params.id as string,
+            deliveryPartnerId: req.partner!.id,
+            status: { in: ["Assigned", "Packed", "Out for Delivery"] }
+        }
+    })
+
+    if (!order) {
+        return res.status(404).json({ message: "Order not found or unavailable" });
+    }
+
+    await prisma.order.update({
+        where: { id: order!.id },
+        data: {
+            liveLocation: { lat, lng, updatedAt: new Date() }
+        }
+    })
+    res.json({ success: true, message: "Live location updated" });
+}
