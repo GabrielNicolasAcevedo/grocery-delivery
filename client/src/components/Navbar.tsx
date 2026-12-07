@@ -137,7 +137,7 @@ const Navbar = () => {
                                                 Ofertas
                                             </Link>
                                             {user?.isAdmin && (
-                                                <Link to="/admin/products" className="dropdown-link" >
+                                                <Link to="/admin" className="dropdown-link" >
                                                     <ShieldIcon className="text-app-orange-dark" size={16} />
                                                     <span className="text-app-orange-dark" >Admin</span>
                                                 </Link>

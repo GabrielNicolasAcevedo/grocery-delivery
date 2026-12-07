@@ -16,16 +16,21 @@ uploadRouter.post('/', auth, admin, upload.single('image'), async (req, res) => 
         }
 
         const b64 = Buffer.from(req.file.buffer).toString("base64");
-        const dataURI ="data:" + req.file.mimetype + ";base64," +  b64
+        const dataURI = "data:" + req.file.mimetype + ";base64," + b64
 
         const result = await cloudinary.uploader.upload(dataURI, {
             folder: "grocery-del",
             resource_type: "auto",
         })
 
-        res.json({url: result.secure_url})
+        res.json({ url: result.secure_url })
     } catch (error: any) {
-        res.status(500).json({message: error.message})
+        console.error("Cloudinary upload failed:", error);
+
+        return res.status(500).json({
+            message: error.message,
+            cloudinaryError: error.http_code,
+        });
     }
 })
 
