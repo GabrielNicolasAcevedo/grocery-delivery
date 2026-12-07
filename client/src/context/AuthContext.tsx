@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import type { User } from "../types";
 import { useNavigate } from "react-router-dom";
 import api from "../config/api";
-import toast from "react-hot-toast";
+import { toast } from "react-hot-toast/headless";
 
 interface AuthContextType {
     user: User | null;
@@ -24,21 +24,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState<boolean>(true);
 
     useEffect(() => {
-        try {
-            const savedUser = localStorage.getItem("auth_user");
-            const savedToken = localStorage.getItem("auth_token");
-
-            if (savedUser && savedToken) {
-                setUser(JSON.parse(savedUser));
-                setToken(savedToken);
-            }
-        } catch (error) {
-            console.error("Failed to restore authentication:", error);
-            localStorage.removeItem("auth_user");
-            localStorage.removeItem("auth_token");
-        } finally {
-            setLoading(false);
+        const savedUser = localStorage.getItem("auth_user");
+        const savedToken = localStorage.getItem("auth_token");
+        if (savedUser && savedToken) {
+            setToken(savedToken);
+            setUser(JSON.parse(savedUser));
         }
+        setLoading(false);
     }, []);
 
     const login = async (email: string, password: string) => {
@@ -53,7 +45,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             navigate("/"); // Redirect to dashboard or any other page after login
         } catch (error: any) {
             toast.error(error?.response?.data?.message || error?.message || "Login failed");
-            throw error;
         }
     }
 
@@ -61,12 +52,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Implement register logic here, e.g., call your API and get the token and user data
         try {
             const { data } = await api.post("/auth/register", { name, email, password });
+
             setUser(data.user);
             setToken(data.token);
+            
             localStorage.setItem("auth_token", data.token);
+            
             localStorage.setItem("auth_user", JSON.stringify(data.user));
             toast.success("Registration successful");
-            navigate("/"); // Redirect to home page after successful registration
+            navigate("/"); // Redirect to login page after successful registration
         } catch (error: any) {
             toast.error(error?.response?.data?.message || error?.message || "Registration failed");
             throw error;

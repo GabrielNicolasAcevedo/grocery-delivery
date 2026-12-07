@@ -2,6 +2,8 @@ import { useState } from "react"
 import { heroSectionData } from "../assets/assets";
 import { Link } from "react-router-dom";
 import { BikeIcon, Loader2Icon, LockIcon, MailIcon, UserIcon } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 
 const Login = () => {
@@ -11,10 +13,22 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.SubmitEvent) => {
+  const { login, register } = useAuth();
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    setTimeout(() => window.location.href = "/", 1000)
+    try {
+      if (isLoginState) {
+        await login(email, password);
+      } else {
+        await register(name, email, password);
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || error?.message );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -68,42 +82,42 @@ const Login = () => {
                     className="w-full h-12 pl-11 pr-4 text-sm bg-white rounded-xl border not-focus:border-app-border transition-all" />
                 </div>
               </label>
-              
+
             )}
             <label className="text-sm flex flex-col gap-1" >
-                Email
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
-                    <MailIcon className="size-4 text-app-text-light" />
-                  </div>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    placeholder="tucorreo@ejemplo.com"
-                    className="w-full h-12 pl-11 pr-4 text-sm bg-white rounded-xl border not-focus:border-app-border transition-all" />
+              Email
+              <div className="relative">
+                <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                  <MailIcon className="size-4 text-app-text-light" />
                 </div>
-              </label>
-              <label className="text-sm flex flex-col gap-1" >
-                Contraseña
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
-                    <LockIcon className="size-4 text-app-text-light" />
-                  </div>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    placeholder="●●●●●●●●"
-                    className="w-full h-12 pl-11 pr-4 text-sm bg-white rounded-xl border not-focus:border-app-border transition-all" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  placeholder="tucorreo@ejemplo.com"
+                  className="w-full h-12 pl-11 pr-4 text-sm bg-white rounded-xl border not-focus:border-app-border transition-all" />
+              </div>
+            </label>
+            <label className="text-sm flex flex-col gap-1" >
+              Contraseña
+              <div className="relative">
+                <div className="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
+                  <LockIcon className="size-4 text-app-text-light" />
                 </div>
-              </label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  placeholder="●●●●●●●●"
+                  className="w-full h-12 pl-11 pr-4 text-sm bg-white rounded-xl border not-focus:border-app-border transition-all" />
+              </div>
+            </label>
 
-              <button type="submit" disabled={loading} className="flex-center w-full py-3 bg-green-950 text-white font-semibold rounded-xl hover:bg-green-900 transition-colors disabled:opacity-50" >
-                {loading ? <Loader2Icon className="animate-spin" /> : isLoginState ? "Ingresar" : "Registrate" }
-              </button>
+            <button type="submit" disabled={loading} className="flex-center w-full py-3 bg-green-950 text-white font-semibold rounded-xl hover:bg-green-900 transition-colors disabled:opacity-50" >
+              {loading ? <Loader2Icon className="animate-spin" /> : isLoginState ? "Ingresar" : "Registrate"}
+            </button>
           </form>
 
         </div>
