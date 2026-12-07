@@ -5,7 +5,7 @@ import { Home, Search } from "lucide-react";
 import Loading from "../components/Loading";
 import ProductCard from "../components/ProductCard";
 import api from "../config/api";
-import { toast } from "react-hot-toast/headless";
+import toast from "react-hot-toast";
 
 
 const SearchResults = () => {
