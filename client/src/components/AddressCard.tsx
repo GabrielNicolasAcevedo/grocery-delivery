@@ -1,5 +1,9 @@
+import api from '../config/api';
+import { useAuth } from '../context/AuthContext';
 import type { Address } from '../types'
 import { CheckIcon, MapPinIcon, PencilIcon, TrashIcon } from 'lucide-react';
+import toast from "react-hot-toast";
+
 
 interface AddressCardProps {
     addr: Address;
@@ -8,8 +12,20 @@ interface AddressCardProps {
 }
 
 const AddressCard = ({ addr, onEditHandler, setAddresses }: AddressCardProps) => {
+
+    const {updateUser} = useAuth();
+
     const handleDelete = async (id: string)=>{
-        console.log(id);
+        try {
+            const isConfirmed = window.confirm("Are you sure you want to delete this address?");
+            if(!isConfirmed) return;
+            const {data} = await api.delete(`/addresses/${id}`)
+            setAddresses(data.addresses)
+            updateUser({addresses: data.addresses})
+            toast.success('')
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || error?.message)
+        }
     }
 
     return (
