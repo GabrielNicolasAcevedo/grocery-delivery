@@ -73,7 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem("auth_token");
         localStorage.removeItem("auth_user");
         toast.success("Logged out successfully");
-        navigate("/login"); // Redirect to login page after logout
+        navigate("/"); // Redirect to login page after logout
     }
 
     const updateUser = (userData: Partial<User>) => {

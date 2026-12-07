@@ -21,7 +21,7 @@ const Checkout = () => {
   const [loading, setLoading] = useState(false);
 
   const [address, setAddress] = useState<Address>({
-    _id: "",
+    id: "",
     address: "",
     label: "Home",
     city: "",
@@ -54,7 +54,7 @@ const Checkout = () => {
     if (user?.addresses?.length) {
       const defaultAddr = user.addresses.find((a) => a.isDefault) || user.addresses[0];
       setAddress({
-        _id: defaultAddr?._id,
+        id: defaultAddr?.id,
         address: defaultAddr?.address,
         label: defaultAddr?.label,
         city: defaultAddr?.city,

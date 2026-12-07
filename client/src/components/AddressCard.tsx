@@ -13,7 +13,7 @@ const AddressCard = ({ addr, onEditHandler, setAddresses }: AddressCardProps) =>
     }
 
     return (
-        <div key={addr._id} className='max-w-3xl bg-white rounded-2xl p-6 flex items-start justify-between'>
+        <div key={addr.id} className='max-w-3xl bg-white rounded-2xl p-6 flex items-start justify-between'>
             {/** Left Side - Data */}
             <div className='flex gap-4'>
                 <div className='size-10 rounded-xl bg-app-cream flex-center shrink-0'>
@@ -46,7 +46,7 @@ const AddressCard = ({ addr, onEditHandler, setAddresses }: AddressCardProps) =>
                 </button>
 
                 <button 
-                onClick={()=> handleDelete(addr._id) }
+                onClick={()=> handleDelete(addr.id) }
                 className='p-2 text-app-text-light hover:text-app-error hover:bg-red-50 rounded-lg transition-colors'>
                     <TrashIcon className='size-4' />
                 </button>
