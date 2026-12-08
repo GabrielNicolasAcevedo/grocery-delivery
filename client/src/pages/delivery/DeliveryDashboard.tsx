@@ -100,7 +100,7 @@ export default function DeliveryDashboard() {
             await axios.put(`${API_URL}/delivery/my-deliveries/${otpModal}/complete`, { otp }, getAuthHeaders());
                 toast.success(`Delivery completed!`);
             setOtpModal(null);
-            setOtp("");
+            setOtp(otp);
             await fetchOrders()
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Failed to complete delivery")
@@ -112,11 +112,17 @@ export default function DeliveryDashboard() {
     const handleCancel = async () => {
         if (!cancelModal) return;
         setSubmitting(true);
-        setTimeout(() => {
-            setSubmitting(false);
+        try {
+            await axios.put(`${API_URL}/delivery/my-deliveries/${cancelModal}/cancel`, { reason: cancelReason }, getAuthHeaders());
+                toast.success("Delivery cancelled");
             setCancelModal(null);
             setCancelReason("");
-        }, 1000);
+            await fetchOrders()
+        } catch (error: any) {
+            toast.error(error?.response?.data?.message || "Failed to cancel delivery")
+        } finally {
+            setSubmitting(false)
+        }
     }
 
     return (
