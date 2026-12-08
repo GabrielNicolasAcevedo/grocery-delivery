@@ -54,7 +54,7 @@ export default function AdminOrders() {
     const handleAssign = async () => {
         if (!assignModal || !selectedPartner) return;
         try {
-            await api.put(`/admin//${assignModal}/assign`, {partnerId: selectedPartner})
+            await api.put(`/admin/orders/${assignModal}/assign`, {partnerId: selectedPartner})
             toast.success("Delivery partner assigned!")
             setAssignModal(null);
             setSelectedPartner("");
