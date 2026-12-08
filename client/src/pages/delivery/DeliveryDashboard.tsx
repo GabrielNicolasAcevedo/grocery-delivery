@@ -57,25 +57,25 @@ export default function DeliveryDashboard() {
             }
             return;
         }
-        const sendLocation = (pos: GeolocationPosition) =>{
-            const {latitude: lat, longitude: lng} = pos.coords;
-            activeOrders.forEach((order)=>{
-                axios.put(`${API_URL}/delivery/my-deliveries/${order.id}/location`, {lat, lng}, getAuthHeaders())
-                .catch(()=>{})
+        const sendLocation = (pos: GeolocationPosition) => {
+            const { latitude: lat, longitude: lng } = pos.coords;
+            activeOrders.forEach((order) => {
+                axios.put(`${API_URL}/delivery/my-deliveries/${order.id}/location`, { lat, lng }, getAuthHeaders())
+                    .catch(() => { })
             });
         }
-        watchIdRef.current = navigator.geolocation.watchPosition(sendLocation, ()=>{}, {
+        watchIdRef.current = navigator.geolocation.watchPosition(sendLocation, () => { }, {
             enableHighAccuracy: true,
             maximumAge: 10000,
         })
 
         // Also send  on interval for more consistent updates
-        const interval = setInterval(()=>{
-            navigator.geolocation.getCurrentPosition(sendLocation, ()=>{}, {enableHighAccuracy: true})
-        },10000)
+        const interval = setInterval(() => {
+            navigator.geolocation.getCurrentPosition(sendLocation, () => { }, { enableHighAccuracy: true })
+        }, 10000)
 
-        return ()=> {
-            if(watchIdRef.current !== null){
+        return () => {
+            if (watchIdRef.current !== null) {
                 navigator.geolocation.clearWatch(watchIdRef.current)
                 watchIdRef.current = null;
             }
@@ -85,9 +85,9 @@ export default function DeliveryDashboard() {
 
     const handleUpdateStatus = async (orderId: string, status: string) => {
         try {
-            await axios.put(`${API_URL}/delivery/my-deliveries/${orderId}/status`, {status}, getAuthHeaders()),
-            toast.success(`Status updated to ${status}`)
-            fetchOrders()
+            await axios.put(`${API_URL}/delivery/my-deliveries/${orderId}/status`, { status }, getAuthHeaders());
+            toast.success(`Status updated to ${status}`);
+            await fetchOrders()
         } catch (error: any) {
             toast.error(error?.response?.data?.message || "Failed to update status")
         }
@@ -96,11 +96,17 @@ export default function DeliveryDashboard() {
     const handleComplete = async () => {
         if (!otpModal || !otp) return;
         setSubmitting(true);
-        setTimeout(() => {
-            setSubmitting(false);
+        try {
+            await axios.put(`${API_URL}/delivery/my-deliveries/${otpModal}/complete`, { otp }, getAuthHeaders());
+                toast.success(`Delivery completed!`);
             setOtpModal(null);
             setOtp("");
-        }, 1000);
+            await fetchOrders()
+        } catch (error: any) {
+            toast.error(error?.response?.data?.message || "Failed to complete delivery")
+        } finally {
+            setSubmitting(false)
+        }
     };
 
     const handleCancel = async () => {
